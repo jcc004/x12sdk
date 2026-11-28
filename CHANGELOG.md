@@ -82,6 +82,10 @@ The four fixes below were contributed by [jcc004](https://github.com/jcc004)
   released version. Inputs rejected before are accepted; nothing accepted
   before changes, and the nested enum names on the segment classes still
   resolve.
+- **837P: a REF in loop 2310D (supervising provider) failed the
+  transaction.** `Loop2310DRefSegment` was built on the name segment instead
+  of the reference segment, so every REF there was rejected. Files with such
+  a REF are accepted now; nothing accepted before changes.
 
 ## 2.4.0 — 2026-11-22
 
