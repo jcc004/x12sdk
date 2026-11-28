@@ -86,6 +86,15 @@ The four fixes below were contributed by [jcc004](https://github.com/jcc004)
   transaction.** `Loop2310DRefSegment` was built on the name segment instead
   of the reference segment, so every REF there was rejected. Files with such
   a REF are accepted now; nothing accepted before changes.
+- **A file with a missing, repeated or misplaced segment, or a segment with an
+  empty first element, now fails with `X12ParseException`** instead of a bare
+  `KeyError`, `TypeError`, `AttributeError` or `LookupError`. The message names
+  the segment, the loop being built and the current HL, and includes the
+  original exception type and text. A repeated `BPR` in an 835 is reported as
+  a validation error saying the segment is repeated, instead of an
+  `AttributeError`. Behaviour
+  visible to users changed only for inputs that previously raised a raw
+  exception; valid files read and write exactly as before.
 
 ## 2.4.0 — 2026-11-22
 
