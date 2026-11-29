@@ -15,8 +15,10 @@ from typing import Any, ClassVar, FrozenSet, List, Optional, get_args, get_origi
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # An X12 decimal ("R") element: optional minus, digits, optional decimal point.
-# No exponent, no plus sign, no NaN or infinity, at most 18 digits.
-_X12_DECIMAL = re.compile(r"-?(\d+(\.\d*)?|\.\d+)")
+# No exponent, plus sign, digit separator, NaN or infinity, and at most 18
+# digits. ASCII digits only: \d would also match Arabic-Indic, full-width and
+# other digits, which Decimal accepts.
+_X12_DECIMAL = re.compile(r"-?([0-9]+(\.[0-9]*)?|\.[0-9]+)")
 _X12_DECIMAL_MAX_DIGITS = 18
 
 
@@ -40,15 +42,17 @@ def _check_x12_decimal(name: str, value: Any) -> None:
     """
     Refuses a decimal that X12 does not allow.
 
-    Python's Decimal also accepts forms such as ``1E+999999999``, which X12
-    does not, and which make sums overflow and writing allocate a string of
-    a billion digits. Raised messages name the field, never the value.
+    Python's Decimal also accepts forms such as ``1E+999999999``, ``1_000``,
+    ``+5`` and non-ASCII digits, which X12 does not: some make sums overflow
+    or writing allocate a string of a billion digits, and all would be written
+    back as different text. Surrounding whitespace is accepted. Raised
+    messages name the field, never the value.
     """
     if isinstance(value, str):
-        if value and not _X12_DECIMAL.fullmatch(value):
+        text = value.strip()
+        if text and not _X12_DECIMAL.fullmatch(text):
             raise ValueError(f"{name} must be a plain decimal number")
-        digits = sum(ch.isdigit() for ch in value)
-        if digits > _X12_DECIMAL_MAX_DIGITS:
+        if sum(ch in "0123456789" for ch in text) > _X12_DECIMAL_MAX_DIGITS:
             raise ValueError(f"{name} has more than {_X12_DECIMAL_MAX_DIGITS} digits")
     elif isinstance(value, Decimal) and value.is_finite() and value:
         if value.adjusted() >= _X12_DECIMAL_MAX_DIGITS or (
