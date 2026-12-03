@@ -6,6 +6,16 @@ release, 0.57.0 (June 2022); entries below describe changes made since.
 
 ## Unreleased
 
+### Changed
+- **270: `III*ZZ*41` is accepted in loops 2110C and 2110D, and
+  `IndustryCode.AMBULANCE_LAND` is now `41`.** The name was set to `31`, which
+  made it a second name for `SKILLED_NURSING_FACILITY`, and the III02 code list
+  had no `41`, so a 270 carrying `41` was rejected. Code that uses
+  `AMBULANCE_LAND` now gets `41`, and a 270 built with it writes `III*ZZ*41`
+  where it wrote `III*ZZ*31`, with no error; use `SKILLED_NURSING_FACILITY` for `31`. The
+  same change is made in the 271 copy of the list, which its loops do not use.
+  A 270 that was rejected is now accepted.
+
 ## 3.2.0 — 2026-11-30
 
 ### Security
