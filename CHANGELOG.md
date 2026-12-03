@@ -30,6 +30,16 @@ The changes below were contributed by [jcc004](https://github.com/jcc004).
   method, so a wire-transfer BPR with those fields missing was accepted. This
   is stricter: an 835 with `BPR04` = `FWT` and no bank or account fields is
   now rejected where it was accepted before (#58).
+- **835 CLP06 accepts any one- or two-character value**, in the 5010
+  transaction and the 4010 and 5010 `ClpSegment`. The field was
+  limited to its code list, so a remittance carrying any other code, for
+  example `11`, `BL`, `CI` or `FI` from the 837 SBR09 list, was rejected. The
+  code list (`ClpSegment.ClaimFilingIndicatorCode`) is unchanged, and an
+  unlisted value of one or two characters is kept as a plain string and written
+  back unchanged, as for the 271 EB03. Inputs that were rejected are now
+  accepted; an empty value and one longer than two characters are still
+  rejected. The field's JSON schema is now `anyOf` the enum and a string of one
+  or two characters, where it was a reference to the enum (#59).
 
 ## 3.2.0 — 2026-11-30
 

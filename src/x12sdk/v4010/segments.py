@@ -457,7 +457,11 @@ class ClpSegment(X12Segment):
     total_claim_charge_amount: Decimal
     claim_payment_amount: Decimal
     patient_responsibility_amount: Optional[Decimal] = None
-    claim_filing_indicator_code: ClaimFilingIndicatorCode
+    # An enum member for a known code, otherwise any one or two characters, so
+    # a code missing from the list does not reject a valid file.
+    claim_filing_indicator_code: Union[
+        ClaimFilingIndicatorCode, Annotated[str, Field(min_length=1, max_length=2)]
+    ] = Field(union_mode="left_to_right")
     payer_claim_control_number: Optional[str] = Field(None, max_length=50)
     facility_type_code: Optional[str] = Field(None, max_length=2)
     claim_frequency_type_code: Optional[str] = Field(None, max_length=1)
