@@ -44,7 +44,10 @@ from x12sdk.v5010.segments import (
     SeSegment,
     TrnSegment,
 )
-from x12sdk.validators import validate_duplicate_ref_codes
+from x12sdk.validators import (
+    reject_stray_loop_segments,
+    validate_duplicate_ref_codes,
+)
 
 from .segments import (
     HeaderBhtSegment,
@@ -82,28 +85,6 @@ class Header(X12SegmentGroup):
     bht_segment: HeaderBhtSegment
 
 
-def _reject_stray_loop_segments(loop_id: str):
-    """
-    Returns a validator for a 2120 loop model that names any segment the loop
-    has no field for, instead of silently dropping it during model validation.
-    """
-
-    def check(cls, data):
-        if not isinstance(data, dict):
-            return data
-        for key in data:
-            if (
-                isinstance(key, str)
-                and key.endswith("_segment")
-                and key not in cls.model_fields
-            ):
-                name = key[: -len("_segment")].upper()
-                raise ValueError(f"{name} inside loop {loop_id} is not allowed")
-        return data
-
-    return model_validator(mode="before")(classmethod(check))
-
-
 class Loop2120D(X12SegmentGroup):
     """
     Loop 2120D
@@ -115,7 +96,7 @@ class Loop2120D(X12SegmentGroup):
     per_segment: Optional[List[PerSegment]] = Field(None, min_length=0, max_length=3)
     prv_segment: Optional[PrvSegment] = None
 
-    _reject_stray_segments = _reject_stray_loop_segments("2120D")
+    _reject_stray_segments = reject_stray_loop_segments("2120D")
 
 
 class Loop2115D(X12SegmentGroup):
@@ -250,7 +231,7 @@ class Loop2120C(X12SegmentGroup):
     per_segment: Optional[List[PerSegment]] = Field(None, min_length=0, max_length=3)
     prv_segment: Optional[PrvSegment] = None
 
-    _reject_stray_segments = _reject_stray_loop_segments("2120C")
+    _reject_stray_segments = reject_stray_loop_segments("2120C")
 
 
 class Loop2115C(X12SegmentGroup):
