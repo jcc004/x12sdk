@@ -11,6 +11,11 @@ release, 0.57.0 (June 2022); entries below describe changes made since.
   message that says so**, "MOA segment is repeated; it may appear only once", instead of
   "Input should be a valid dictionary or instance of MoaSegment". The same
   files are refused as before.
+- **A claim-level `NM1*DQ` in an 837 dental claim is refused with a message
+  that names it**, "NM1 inside loop 2300 is not allowed", instead of only an
+  SE segment count error. No file is newly refused. New:
+  `x12sdk.validators.reject_stray_loop_segments`, the check the 271 already
+  used for its 2120 loops, now shared.
 - **`x12sdk` reports a file it cannot read cleanly**: it prints a problem list
   on standard error, instead of ending in a traceback; the exit status stays 1
   (#92).
