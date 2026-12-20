@@ -2467,6 +2467,15 @@ class MoaSegment(X12Segment):
     end_stage_renal_disease_payment_amount: Optional[Decimal] = None
     nonpayable_professional_component_billable_amount: Optional[Decimal] = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def refuse_a_repeated_segment(cls, values):
+        if isinstance(values, list):
+            # a repeated MOA arrives as a list; only a list is refused, so a
+            # segment instance or dict passed in directly is untouched
+            raise ValueError("MOA segment is repeated; it may appear only once")
+        return values
+
 
 class MpiSegment(X12Segment):
     """
