@@ -128,6 +128,24 @@ def test_json_lines_tables_carry_types(dataset):
     assert all(isinstance(line["units"], int) for line in lines)
 
 
+def test_service_dates_are_iso_dates(dataset):
+    """
+    The 837I writes its statement dates as a range (RD8) since 3.4.0; the
+    table gives the first day, in the same YYYY-MM-DD form as the other types.
+    """
+    import json
+    import re
+
+    out, _ = dataset
+    claims = [
+        json.loads(row)
+        for row in (out / "data" / "claims.jsonl").read_text().splitlines()
+    ]
+    assert {claim["claim_type"] for claim in claims} == {"837p", "837i", "837d"}
+    for claim in claims:
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", claim["service_date"]), claim
+
+
 def test_the_card_declares_every_column_the_tables_have(builder, dataset):
     """A column the card does not type is one the viewer has to guess."""
     import re

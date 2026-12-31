@@ -34,6 +34,7 @@ see :mod:`x12sdk.denials`.
 from __future__ import annotations
 
 import csv
+import datetime
 import importlib
 import io
 import re
@@ -201,8 +202,26 @@ def _date(segments, qualifiers, field: str):
         segments = [segments]
     for segment in segments or []:
         if segment.date_time_qualifier in qualifiers:
-            return getattr(segment, field, None)
+            return _first_day(getattr(segment, field, None))
     return None
+
+
+def _first_day(value):
+    """
+    A date period as a date: a range (RD8, CCYYMMDD-CCYYMMDD) gives its first
+    day, so the column holds dates whether a file wrote one day or a range.
+    """
+    if isinstance(value, str):
+        match = _DATE_RANGE.fullmatch(value)
+        if match:
+            try:
+                return datetime.datetime.strptime(match.group(1), "%Y%m%d").date()
+            except ValueError:
+                return value
+    return value
+
+
+_DATE_RANGE = re.compile(r"(\d{8})-\d{8}")
 
 
 def _line_remarks(loop_2110) -> Optional[str]:

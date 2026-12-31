@@ -38,6 +38,7 @@ from typing import Dict, Iterable, List, Optional
 from x12sdk import __version__
 from x12sdk.generate import generate_claim_pair
 from x12sdk.io import X12ModelReader
+from x12sdk.tables import _first_day
 
 CLAIM_TYPES = ("837p", "837i", "837d")
 
@@ -127,13 +128,14 @@ def _adjustments(cas_segments) -> Dict[str, object]:
 
 
 def _service_date(claim) -> Optional[str]:
+    # a range (RD8, as the 837I statement dates) gives its first day
     for dtp in claim.claim.dtp_segment or []:
         if dtp.date_time_qualifier in ("431", "434", "472"):
-            return str(dtp.date_time_period)
+            return str(_first_day(dtp.date_time_period))
     for line in claim.service_lines:
         for dtp in getattr(line, "dtp_segment", None) or []:
             if dtp.date_time_qualifier == "472":
-                return str(dtp.date_time_period)
+                return str(_first_day(dtp.date_time_period))
     return None
 
 

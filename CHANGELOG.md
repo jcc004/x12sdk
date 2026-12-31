@@ -4,6 +4,18 @@ All notable changes to x12sdk. The project was forked from
 [LinuxForHealth x12](https://github.com/LinuxForHealth/x12) at its final
 release, 0.57.0 (June 2022); entries below describe changes made since.
 
+## Unreleased
+
+### Fixed
+- **A date range in an 837 gives its first day in the service date columns.**
+  `read_lines`, `to_dataframe` and `x12sdk-table` gave `claim_service_date`
+  and `line_service_date` as the raw text `20250426-20250501` when a file
+  wrote the date as a range (RD8), and as a date when it wrote one day (D8).
+  They now give the range's first day as a date. Since 3.4.0 the generated
+  837I writes its statement dates as a range, so its `claim_service_date`
+  became text; it is a date again, as in 3.3.0. The dataset builder
+  (`scripts/build_dataset.py`) does the same.
+
 ## 3.4.0 — 2026-12-31
 
 Thanks to [jcc004](https://github.com/jcc004) for ten contributions to this
