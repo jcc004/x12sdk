@@ -7,6 +7,7 @@ Install with `pip install x12sdk`. Command line tools: `x12sdk-table`, `x12sdk-v
 ## Guides
 
 - [Reading and writing X12](https://owgreen-dev.github.io/x12sdk/guide/reading.html): parse a file into models and write it back
+- [Parse an 835 into a pandas DataFrame](https://owgreen-dev.github.io/x12sdk/guide/835-to-dataframe.html): read an 835 remittance (ERA) in Python; payments, adjustments, denials, many files
 - [Tables](https://owgreen-dev.github.io/x12sdk/guide/tables.html): an 835 or 837 as rows, to CSV or a pandas DataFrame
 - [Checking files](https://owgreen-dev.github.io/x12sdk/guide/validation.html): validate a file and see where it breaks
 - [Generating synthetic files](https://owgreen-dev.github.io/x12sdk/guide/generating.html): seeded synthetic 837, 835, 834, 270/271 and 276/277 files

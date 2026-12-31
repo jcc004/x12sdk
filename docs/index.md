@@ -66,6 +66,7 @@ install
 :hidden:
 :caption: Guides
 
+guide/835-to-dataframe
 guide/tables
 guide/validation
 guide/generating
