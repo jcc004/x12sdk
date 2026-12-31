@@ -4,7 +4,7 @@ All notable changes to x12sdk. The project was forked from
 [LinuxForHealth x12](https://github.com/LinuxForHealth/x12) at its final
 release, 0.57.0 (June 2022); entries below describe changes made since.
 
-## Unreleased
+## 3.4.1 — 2026-12-31
 
 ### Fixed
 - **A date range in an 837 gives its first day in the service date columns.**
