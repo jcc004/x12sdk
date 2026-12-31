@@ -61,7 +61,7 @@ if someone wants it, which could be you. **Shipped** is done.
 
 ## Q1 2027
 
-- **Committed, early January (3.4.0):** what is already on `main`: lenient
+- **Shipped, 3.4.0 (December 31):** lenient
   reading names every claim it leaves out, clean errors from the command
   line tools, and the code-list fixes from outside contributors. Generated
   835, 834 and 837I files follow the implementation guides more closely,

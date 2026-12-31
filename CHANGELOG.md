@@ -4,15 +4,20 @@ All notable changes to x12sdk. The project was forked from
 [LinuxForHealth x12](https://github.com/LinuxForHealth/x12) at its final
 release, 0.57.0 (June 2022); entries below describe changes made since.
 
-## Unreleased
+## 3.4.0 — 2026-12-31
+
+Thanks to [jcc004](https://github.com/jcc004) for ten contributions to this
+release (#84, #85, #89, #90, #92, #96, #97, #98, #101, #102), credited below.
+
+This release fixes problems; it adds no transaction set.
 
 ### Fixed
 - **`x12sdk` and `x12sdk-table` say what is wrong with a file path**: that
   there is no such file, that it is a directory, that it cannot be opened or
   read as text, or that it is not an X12 file, instead of
-  `Invalid x12_input <class 'str'>`. Exit statuses are unchanged.
+  `Invalid x12_input <class 'str'>`. Exit statuses are unchanged (#101).
 - **`x12sdk-table -o` reports an output file it cannot write** on standard
-  error, instead of ending in a traceback; the exit status stays 1.
+  error, instead of ending in a traceback; the exit status stays 1 (#101).
 - **Generated files follow the implementation guides more closely.** Checked
   against an independent validator (pyx12), the generators now write:
   - in the 835, the check issue date (BPR16) and the payer's technical
@@ -22,22 +27,23 @@ release, 0.57.0 (June 2022); entries below describe changes made since.
   - in the 837I, a nine-digit billing provider ZIP, statement dates
     (`DTP*434`) as a range (`RD8`), and no CLM06, which the guide does not use.
 
-  A given seed still produces a valid file, but its bytes change for these
-  sets, as the versioning policy allows in a minor release. Nothing that reads
-  or validates files changes.
+  A given seed still produces a valid file and the same names, identifiers
+  and amounts as in 3.3.0; only these segments change, as the versioning
+  policy allows in a minor release (#99, #102). Nothing that reads or
+  validates files changes.
 - **A repeated `MOA` segment in a 5010 835 or 837 claim is refused with a
   message that says so**, "MOA segment is repeated; it may appear only once", instead of
   "Input should be a valid dictionary or instance of MoaSegment". The same
-  files are refused as before.
+  files are refused as before (#96).
 - **A claim-level `NM1*DQ` in an 837 dental claim is refused with a message
   that names it**, "NM1 inside loop 2300 is not allowed", instead of only an
   SE segment count error. No file is newly refused. New:
   `x12sdk.validators.reject_stray_loop_segments`, the check the 271 already
-  used for its 2120 loops, now shared.
+  used for its 2120 loops, now shared (#97).
 - **`x12sdk-table` reports a file it cannot open cleanly**: a path such as
   `~/remit.835`, which the reader finds after expanding `~` but then fails to
   open, now prints a message on standard error instead of ending in a
-  traceback; the exit status stays 1.
+  traceback; the exit status stays 1 (#98).
 - **`x12sdk` reports a file it cannot read cleanly**: it prints a problem list
   on standard error, instead of ending in a traceback; the exit status stays 1
   (#92).
@@ -61,9 +67,9 @@ release, 0.57.0 (June 2022); entries below describe changes made since.
   A segment such as `REF`, `DTP`, `MSG` or `AMT` after the `NM1` of loop 2120C
   or 2120D was refused only as a segment-count mismatch, or as a segment that
   could not be placed. The error now names the segment and the loop. No file is
-  newly rejected.
-- **Two more code lists no longer reject valid files.** Inputs that were
-  rejected are now accepted.
+  newly rejected (#85).
+- **Two more code lists no longer reject valid files** (#84). Inputs that
+  were rejected are now accepted.
   - The 5010 `HcpSegment` accepts HCP01 `06` (per diem). It was missing from
     that list only, so an 837P or 837D claim or service line, or an 837I
     service line, that used it was rejected.
@@ -78,12 +84,12 @@ release, 0.57.0 (June 2022); entries below describe changes made since.
 - **A fifth audit leg checks generated files against pyx12.** Ten seeds of the
   835, 834, 837P, 837I and both claim pairs are run through pyx12's
   independent maps of the 5010 guides, in their own CI job. pyx12 is a
-  test-time check only, not a dependency. See `repo-docs/AUDIT.md`.
+  test-time check only, not a dependency. See `repo-docs/AUDIT.md` (#99).
 - **The MCP tests pass with mcp 2.4.** mcp 2.4.0 (December 18, Python 3.11
   and later) returns a tool's dict as its structured result, where 2.3
   wrapped it as `{"result": ...}`. The server is unchanged, and the tests
   accept both shapes. An MCP client that reads `structured_content` sees the
-  shape of the mcp version installed with the server.
+  shape of the mcp version installed with the server (#94).
 
 ## 3.3.0 — 2026-12-13
 
